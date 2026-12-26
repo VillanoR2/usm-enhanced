@@ -1,5 +1,7 @@
 # Notas técnicas
 
+[Read the technical notes in English](NOTAS-TECNICAS.en.md)
+
 Todas las direcciones son de `USM.exe` 1.0 de PC (base 0x400000). Cada parche
 comprueba los bytes originales antes de escribir; si no coinciden, no se
 aplica y se anota en `%TEMP%\usm_mod.log`.

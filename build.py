@@ -108,8 +108,10 @@ def main():
     shutil.copy2(BUILD / "bootstrap/binkw32.dll", package / "archivos")
     shutil.copy2(BUILD / "input/usm_native_input.dll", package / "archivos")
     shutil.copy2(ROOT / "docs/LEEME.txt", package)
+    shutil.copy2(ROOT / "docs/LEEME.en.txt", package)
     shutil.copy2(ROOT / "LICENSE", package / "LICENSE.txt")
     shutil.copy2(ROOT / "THIRD_PARTY.md", package / "TERCEROS.txt")
+    shutil.copy2(ROOT / "THIRD_PARTY.en.md", package / "THIRD_PARTY.txt")
     archive = BUILD / "USM-PC-Mod.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(package.rglob("*")):

@@ -22,7 +22,7 @@ checks your PC, and lets you adjust each option.
 
 The repository contains the mod's code and original or freely licensed
 artwork. You supply the game executable and assets.
-See [third-party credits](THIRD_PARTY.md).
+See [third-party credits](THIRD_PARTY.en.md).
 
 ## Install
 
@@ -36,7 +36,7 @@ See [third-party credits](THIRD_PARTY.md).
    **Cambiar solo los ajustes** and **Desinstalar** mean “Change settings
    only” and “Uninstall.”
 
-See the [user guide in Spanish](docs/LEEME.txt) for more details.
+See the [English user guide](docs/LEEME.en.txt) for more details.
 
 ## Features
 
@@ -58,7 +58,7 @@ See the [user guide in Spanish](docs/LEEME.txt) for more details.
 The installer checks the game revision before applying disk patches for
 language settings and support for up to 4 GB of address space. The proxy
 applies the other changes in memory when the game starts.
-See the [technical notes in Spanish](docs/NOTAS-TECNICAS.md).
+See the [English technical notes](docs/NOTAS-TECNICAS.en.md).
 
 ## Build from source
 

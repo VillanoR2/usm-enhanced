@@ -1,0 +1,71 @@
+Ultimate Spider-Man Enhanced (PC)
+=================================
+
+This package does not include any game files. You need your own copy of
+Ultimate Spider-Man for PC (version 1.0), already installed.
+
+Features
+--------
+- English voices with Spanish text. The installer detects whether you have
+  the English-only or multilingual edition and uses the languages your copy
+  includes. Text stays in English in the English-only edition.
+- DualSense, DualShock 4, Xbox One and Series, and other XInput controllers
+  with the PS2 layout. The touchpad (View on Xbox) opens the overhead map,
+  R3 locks the camera, and Options/Menu pauses the game.
+- Button prompts match your device and your bindings in the controls menu.
+  DualSense uses PS5 symbols, DualShock uses colored PS2-style symbols,
+  Xbox and other controllers use Xbox One symbols, and keyboard and mouse
+  prompts are drawn by the mod.
+- PS2-style shadows and masks, including on the suit. Supply your own PS2
+  ISO to use the original textures. Otherwise the mod generates substitutes.
+- City facade filtering. Press F6 to toggle it.
+- Windowed, borderless windowed, and fullscreen modes at your chosen
+  resolution.
+- Adjustable draw distance up to 6x with gradual object fade-in, 32 loaded
+  city zones instead of 8, and up to 4 GB of address space for USM.exe.
+- Less distant flickering from a near clipping plane adjustment, and up to
+  16x anisotropic filtering.
+- Adjustable pedestrian and traffic density, with both spawning farther away.
+- Stability fixes for longer draw distances and larger crowds.
+
+Requirements
+------------
+- Ultimate Spider-Man for PC, version 1.0, already installed.
+- Optional: an ISO of your own PS2 copy for the original shadow and mask
+  textures. The installer reads the ISO without modifying or copying it.
+
+Installation
+------------
+1. Extract the ZIP to any folder.
+2. Run Instalar-USM-Mod.exe. It asks for administrator privileges because
+   the game is often installed in Program Files. If Windows SmartScreen
+   displays a prompt, the buttons in English are "More info" and
+   "Run anyway."
+3. Follow the installer prompts. It finds your game, checks your PC, and
+   recommends a profile: Basico (Basic), Equilibrado (Balanced), or Alto
+   (High). You can adjust draw distance, pedestrians, traffic, display mode,
+   and resolution. Each option explains what it does.
+4. Start the game as usual or click "Jugar ahora" (Play now) when finished.
+
+Change settings or uninstall
+----------------------------
+Run Instalar-USM-Mod.exe again and select "Cambiar solo los ajustes" (Change
+settings only) or the option that starts with "Desinstalar" (Uninstall).
+Uninstalling restores the original USM.exe and binkw32.dll from the
+installer's backups. Saved games are kept.
+
+Command-line options
+--------------------
+  --juego "folder"    Path to the installed game.
+  --iso "file.iso"    PS2 ISO to use for the original textures.
+  --sin-iso          Use the mod's generated textures.
+  --texto-original   Use English voices with the original text language.
+  --desinstalar      Uninstall the mod.
+
+Licenses and credits
+--------------------
+- Mod code: GPL-3.0 (LICENSE.txt in the package).
+- Draw distance and expanded city loading build on ThirteenAG's
+  UltimateSpiderMan.FusionFix (WidescreenFixesPack, GPL-3.0).
+- Controller icons: "Input Prompts" by Kenney (www.kenney.nl), CC0.
+- See THIRD_PARTY.txt in the package or THIRD_PARTY.en.md in the repository.
