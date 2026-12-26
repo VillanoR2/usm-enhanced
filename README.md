@@ -1,5 +1,7 @@
 # Ultimate Spider-Man (PC) — Mod
 
+[Read this README in English](README.en.md)
+
 Mod para la versión de PC de **Ultimate Spider-Man** (Activision, 2005,
 versión 1.0) que mejora el juego con el estilo de la versión de PS2: voces en
 inglés con textos en español, mandos modernos con sus iconos, ciudad más
