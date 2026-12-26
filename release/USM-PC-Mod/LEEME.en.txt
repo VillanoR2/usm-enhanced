@@ -41,16 +41,16 @@ Installation
    the game is often installed in Program Files. If Windows SmartScreen
    displays a prompt, the buttons in English are "More info" and
    "Run anyway."
-3. Follow the installer prompts. It finds your game, checks your PC, and
-   recommends a profile: Basico (Basic), Equilibrado (Balanced), or Alto
-   (High). You can adjust draw distance, pedestrians, traffic, display mode,
-   and resolution. Each option explains what it does.
-4. Start the game as usual or click "Jugar ahora" (Play now) when finished.
+3. Choose English when the installer opens and follow the prompts. It finds
+   your game, checks your PC, and recommends a profile: Basic, Balanced,
+   or High. You can adjust draw distance, pedestrians, traffic, display mode,
+   and resolution. The game's text language is a separate setting.
+4. Start the game as usual or click "Play now" when finished.
 
 Change settings or uninstall
 ----------------------------
-Run Instalar-USM-Mod.exe again and select "Cambiar solo los ajustes" (Change
-settings only) or the option that starts with "Desinstalar" (Uninstall).
+Run Instalar-USM-Mod.exe again and select "Change settings only" or
+"Uninstall the mod and restore the original game."
 Uninstalling restores the original USM.exe and binkw32.dll from the
 installer's backups. Saved games are kept.
 

@@ -31,10 +31,9 @@ See [third-party credits](THIRD_PARTY.en.md).
 2. Extract the ZIP if you downloaded one, then run `Instalar-USM-Mod.exe`.
    The installer requests administrator privileges because the game is often
    installed in Program Files.
-3. Follow the installer prompts and launch the game as usual. Run the same
-   installer again to change settings or uninstall. The Spanish options
-   **Cambiar solo los ajustes** and **Desinstalar** mean “Change settings
-   only” and “Uninstall.”
+3. Choose **English** or **Español** when the installer opens. Follow the
+   prompts and launch the game as usual. Run the installer again to change
+   settings or uninstall. The game's text language has its own setting.
 
 See the [English user guide](docs/LEEME.en.txt) for more details.
 

@@ -59,13 +59,13 @@ Hardware detect_hardware() {
     return h;
 }
 
-struct Preset { const wchar_t* name; const wchar_t* who; Settings values; };
+struct Preset { LocalizedText name; LocalizedText who; Settings values; };
 // "Ultra" (7.0, 32 pedestrians, 55 cars, 70-170 m) was removed: it left new games
 // stuck on the first loading screen on some PCs. Every setting is capped at "Alto".
 const Preset kPresets[] = {
-    {L"Básico", L"PC antiguo o portátil sencillo",      {2.0, 0.3, 4, 30, 100, false, 12, 30}},
-    {L"Equilibrado", L"PC de gama media",                {4.0, 0.3, 8, 50, 130, true, 18, 38}},
-    {L"Alto", L"PC moderno (recomendado)",              {6.0, 0.3, 16, 60, 150, true, 24, 45}},
+    {{L"Básico", L"Basic"}, {L"PC antiguo o portátil sencillo", L"Older PC or entry-level laptop"},      {2.0, 0.3, 4, 30, 100, false, 12, 30}},
+    {{L"Equilibrado", L"Balanced"}, {L"PC de gama media", L"Mid-range PC"},                {4.0, 0.3, 8, 50, 130, true, 18, 38}},
+    {{L"Alto", L"High"}, {L"PC moderno (recomendado)", L"Modern PC (recommended)"},              {6.0, 0.3, 16, 60, 150, true, 24, 45}},
 };
 
 bool same_settings(const Settings& a, const Settings& b) {
@@ -84,7 +84,7 @@ int recommended_preset(const Hardware& h) {
 // ------------------------------------------------------------------ state
 enum Mode { kInstall, kSettingsOnly, kUninstall };
 enum Page { kWelcome, kGame, kSettings, kConfirm, kProgress, kDone, kPageCount };
-const wchar_t* const kSteps[kPageCount] = {L"Bienvenida", L"Juego", L"Ajustes", L"Confirmar", L"Instalación", L"Listo"};
+const LocalizedText kSteps[kPageCount] = {{L"Bienvenida", L"Welcome"}, {L"Juego", L"Game"}, {L"Ajustes", L"Settings"}, {L"Confirmar", L"Confirm"}, {L"Instalación", L"Installation"}, {L"Listo", L"Done"}};
 
 struct State {
     HINSTANCE instance = nullptr;
@@ -159,32 +159,32 @@ HWND confirm_text, progress_bar, progress_stage, log_box;
 HWND done_title, done_text, play_button, folder_button;
 
 struct Slider {
-    const wchar_t* name; int minimum, maximum, step; double scale;  // value = position * scale
-    const wchar_t* unit; const wchar_t* help;
+    LocalizedText name; int minimum, maximum, step; double scale;  // value = position * scale
+    const wchar_t* unit; LocalizedText help;
     HWND bar = nullptr, value = nullptr;
 };
 Slider sliders[] = {
-    {L"Distancia de dibujado", 10, 60, 5, 0.1, L"x",
-     L"Distancia de dibujado: hasta donde se ven edificios, personajes, coches y objetos. 1.0 es la del juego "
-     L"original; 6.0 deja ver la ciudad desde las azoteas. Valores altos piden más a la tarjeta gráfica."},
-    {L"Peatones", 10, 24, 1, 1, L"",
-     L"Peatones: cuanta gente camina por las calles a la vez. El original tiene 10. Más gente da vida a la "
-     L"ciudad pero usa más procesador."},
-    {L"Tráfico", 30, 45, 1, 1, L"coches",
-     L"Tráfico: coches circulando a la vez. El original tiene 30. Más coches llenan las avenidas pero usan "
-     L"más procesador."},
-    {L"Aparición mínima", 10, 60, 5, 1, L"m",
-     L"Aparición mínima: distancia mínima a la que se crean peatones y coches. Más alta evita que surjan "
-     L"delante de Spider-Man."},
-    {L"Aparición máxima", 90, 150, 5, 1, L"m",
-     L"Aparición máxima: radio hasta el que hay peatones y coches; más allá desaparecen. Más alto mantiene "
-     L"las calles llenas a lo lejos."},
-    {L"Filtrado de texturas", 0, 4, 1, 1, L"",
-     L"Filtrado anisotrópico: nitidez de las texturas del suelo y fachadas vistas en ángulo. 16x es lo más "
-     L"nítido y apenas cuesta en tarjetas actuales."},
-    {L"Plano cercano", 1, 10, 1, 0.1, L"",
-     L"Plano cercano: evita el parpadeo de texturas lejanas. 0.3 es el recomendado; valores mayores pueden "
-     L"recortar objetos muy pegados a la cámara."},
+    {{L"Distancia de dibujado", L"Draw distance"}, 10, 60, 5, 0.1, L"x",
+     {L"Distancia de dibujado: hasta donde se ven edificios, personajes, coches y objetos. 1.0 es la del juego "
+     L"original; 6.0 deja ver la ciudad desde las azoteas. Valores altos piden más a la tarjeta gráfica.", L"Draw distance controls how far you can see buildings, people, cars, and objects. 1.0 is the original distance. At 6.0 you can see the city from rooftops. Higher values use more GPU power."}},
+    {{L"Peatones", L"Pedestrians"}, 10, 24, 1, 1, L"",
+     {L"Peatones: cuanta gente camina por las calles a la vez. El original tiene 10. Más gente da vida a la "
+     L"ciudad pero usa más procesador.", L"Pedestrians controls how many people walk the streets at once. The original game uses 10. More people make the city busier and use more CPU power."}},
+    {{L"Tráfico", L"Traffic"}, 30, 45, 1, 1, L"coches",
+     {L"Tráfico: coches circulando a la vez. El original tiene 30. Más coches llenan las avenidas pero usan "
+     L"más procesador.", L"Traffic controls how many cars are on the road at once. The original game uses 30. More cars fill the streets and use more CPU power."}},
+    {{L"Aparición mínima", L"Minimum spawn distance"}, 10, 60, 5, 1, L"m",
+     {L"Aparición mínima: distancia mínima a la que se crean peatones y coches. Más alta evita que surjan "
+     L"delante de Spider-Man.", L"Minimum distance at which pedestrians and cars appear. Increase it to keep them from popping up directly in front of Spider-Man."}},
+    {{L"Aparición máxima", L"Maximum spawn distance"}, 90, 150, 5, 1, L"m",
+     {L"Aparición máxima: radio hasta el que hay peatones y coches; más allá desaparecen. Más alto mantiene "
+     L"las calles llenas a lo lejos.", L"Distance beyond which pedestrians and cars disappear. Increase it to keep distant streets populated."}},
+    {{L"Filtrado de texturas", L"Texture filtering"}, 0, 4, 1, 1, L"",
+     {L"Filtrado anisotrópico: nitidez de las texturas del suelo y fachadas vistas en ángulo. 16x es lo más "
+     L"nítido y apenas cuesta en tarjetas actuales.", L"Anisotropic filtering sharpens textures on streets and buildings viewed at an angle. 16x is the sharpest setting and has little impact on modern GPUs."}},
+    {{L"Plano cercano", L"Near clipping plane"}, 1, 10, 1, 0.1, L"",
+     {L"Plano cercano: evita el parpadeo de texturas lejanas. 0.3 es el recomendado; valores mayores pueden "
+     L"recortar objetos muy pegados a la cámara.", L"A near clipping plane of 0.3 is recommended to reduce distant texture flickering. Higher values can clip objects very close to the camera."}},
 };
 constexpr int kAniso[] = {0, 2, 4, 8, 16};
 
@@ -220,10 +220,10 @@ std::wstring slider_text(int index) {
     switch (index) {
     case 0: swprintf_s(text, L"%.1fx", s.draw_distance); break;
     case 1: swprintf_s(text, L"%d", s.pedestrians); break;
-    case 2: swprintf_s(text, L"%d coches", s.traffic); break;
+    case 2: swprintf_s(text, tr(L"%d coches", L"%d cars"), s.traffic); break;
     case 3: swprintf_s(text, L"%d m", s.spawn_min); break;
     case 4: swprintf_s(text, L"%d m", s.spawn_max); break;
-    case 5: if (s.anisotropy) swprintf_s(text, L"%dx", s.anisotropy); else wcscpy_s(text, L"Original"); break;
+    case 5: if (s.anisotropy) swprintf_s(text, L"%dx", s.anisotropy); else wcscpy_s(text, tr(L"Original", L"Original")); break;
     default: swprintf_s(text, L"%.1f", s.near_plane); break;
     }
     return text;
@@ -252,23 +252,23 @@ void check_game() {
     state.game = trim_quotes(text);
     state.game_ok = !state.game.empty() && exists(state.game + L"\\USM.exe") && exists(state.game + L"\\binkw32.dll");
     state.installed = state.game_ok && exists(state.game + L"\\" + BACKUP_EXE);
-    if (!state.game_ok) state.status_line = L"No se encuentra USM.exe en esa carpeta.";
-    else if (state.installed) state.status_line = L"Juego encontrado. El mod ya está instalado: se actualizará.";
-    else state.status_line = L"Juego encontrado. Se guardarán copias de los archivos originales.";
+    if (!state.game_ok) state.status_line = tr(L"No se encuentra USM.exe en esa carpeta.", L"USM.exe was not found in this folder.");
+    else if (state.installed) state.status_line = tr(L"Juego encontrado. El mod ya está instalado: se actualizará.", L"Game found. The installed mod will be updated.");
+    else state.status_line = tr(L"Juego encontrado. Se guardarán copias de los archivos originales.", L"Game found. The original files will be backed up.");
     SetWindowTextW(game_status, state.status_line.c_str());
     // Edition: which voices and texts this copy really has.
     state.edition = state.game_ok ? scan_edition(state.game) : Edition{};
     std::wstring edition_text;
     if (state.game_ok) {
         edition_text = state.edition.label + L".";
-        if (!state.edition.spanish_text) edition_text += L" No incluye textos en español: se mantendrán los originales.";
-        if (!state.edition.english_voices) edition_text += L" No incluye voces en inglés: se mantendrán las originales.";
+        if (!state.edition.spanish_text) edition_text += tr(L" No incluye textos en español: se mantendrán los originales.", L" Spanish text is unavailable. The original text will be kept.");
+        if (!state.edition.english_voices) edition_text += tr(L" No incluye voces en inglés: se mantendrán las originales.", L" English voices are unavailable. The original voices will be kept.");
     }
     SetWindowTextW(edition_label, edition_text.c_str());
     EnableWindow(spanish_box, state.edition.spanish_text);
     if (!state.edition.spanish_text) SendMessageW(spanish_box, BM_SETCHECK, BST_UNCHECKED, 0);
-    SetWindowTextW(spanish_box, state.edition.english_voices ? L"Textos en español (las voces quedan en inglés)"
-                                                              : L"Textos en español");
+    SetWindowTextW(spanish_box, state.edition.english_voices ? tr(L"Textos en español (las voces quedan en inglés)", L"Spanish text (English voices)")
+                                                              : tr(L"Textos en español", L"Spanish text"));
     InvalidateRect(game_status, nullptr, TRUE);
     EnableWindow(mode_settings, state.installed);
     EnableWindow(mode_uninstall, state.installed);
@@ -289,12 +289,12 @@ std::wstring pick(bool folder) {
     dialog->GetOptions(&options);
     if (folder) {
         dialog->SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
-        dialog->SetTitle(L"Carpeta de Ultimate Spider-Man (donde está USM.exe)");
+        dialog->SetTitle(tr(L"Carpeta de Ultimate Spider-Man (donde está USM.exe)", L"Ultimate Spider-Man folder (where USM.exe is located)"));
     } else {
-        const COMDLG_FILTERSPEC filters[] = {{L"Imagen de disco (*.iso)", L"*.iso"}, {L"Todos los archivos", L"*.*"}};
+        const COMDLG_FILTERSPEC filters[] = {{tr(L"Imagen de disco (*.iso)", L"Disc image (*.iso)"), L"*.iso"}, {tr(L"Todos los archivos", L"All files"), L"*.*"}};
         dialog->SetFileTypes(2, filters);
         dialog->SetOptions(options | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST);
-        dialog->SetTitle(L"ISO de Ultimate Spider-Man para PS2 (opcional)");
+        dialog->SetTitle(tr(L"ISO de Ultimate Spider-Man para PS2 (opcional)", L"Ultimate Spider-Man PS2 ISO (optional)"));
     }
     if (SUCCEEDED(dialog->Show(state.window))) {
         IShellItem* item = nullptr;
@@ -312,41 +312,41 @@ std::wstring pick(bool folder) {
 std::wstring confirm_summary() {
     std::wstring t;
     if (state.mode == kUninstall) {
-        t = L"Se quitará el mod de:\r\n    " + state.game + L"\r\n\r\n"
+        t = tr(L"Se quitará el mod de:\r\n    ", L"The mod will be removed from:\r\n    ") + state.game + tr(L"\r\n\r\n"
             L"  -  USM.exe y binkw32.dll vuelven a ser los originales (desde las copias guardadas).\r\n"
             L"  -  Se borran los archivos del mod y usm_mod.ini.\r\n"
-            L"  -  Tus partidas guardadas no se tocan.";
+            L"  -  Tus partidas guardadas no se tocan.", L"\r\n\r\n  -  USM.exe and binkw32.dll will be restored from backups.\r\n  -  The mod files and usm_mod.ini will be removed.\r\n  -  Your saved games will be kept.");
         return t;
     }
     const Settings& s = state.settings;
     wchar_t line[256];
     if (state.mode == kSettingsOnly) {
-        t = L"Solo se guardarán los ajustes en usm_mod.ini (el mod ya está instalado).\r\n\r\n";
+        t = tr(L"Solo se guardarán los ajustes en usm_mod.ini (el mod ya está instalado).\r\n\r\n", L"Only settings in usm_mod.ini will be saved. The mod is already installed.\r\n\r\n");
     } else {
-        t = L"Se instalará el mod en:\r\n    " + state.game + L"\r\n\r\n";
-        t += state.installed ? L"  -  Actualización: se conservan tus copias originales.\r\n"
-                             : L"  -  Copias de seguridad: USM.exe.mod-backup y binkw32_original.dll.\r\n";
-        t += state.edition.english_voices ? L"  -  Voces en inglés" : L"  -  Voces originales de tu edición";
-        t += state.spanish && state.edition.spanish_text ? L" y textos en español.\r\n" : L", textos originales.\r\n";
-        t += L"  -  Mandos DualSense, DualShock 4 y Xbox con sus iconos; iconos de teclado y raton.\r\n";
-        t += state.iso.empty() ? L"  -  Sombras y máscaras estilo PS2 generadas por el mod (sin ISO).\r\n"
-                               : L"  -  Sombras y máscaras originales de PS2 extraidas de tu ISO.\r\n";
-        t += L"  -  USM.exe podra usar hasta 4 GB de memoria.\r\n\r\n";
+        t = tr(L"Se instalará el mod en:\r\n    ", L"The mod will be installed in:\r\n    ") + state.game + L"\r\n\r\n";
+        t += state.installed ? tr(L"  -  Actualización: se conservan tus copias originales.\r\n", L"  -  Update. Your original backups will be kept.\r\n")
+                             : tr(L"  -  Copias de seguridad: USM.exe.mod-backup y binkw32_original.dll.\r\n", L"  -  Backups: USM.exe.mod-backup and binkw32_original.dll.\r\n");
+        t += state.edition.english_voices ? tr(L"  -  Voces en inglés", L"  -  English voices") : tr(L"  -  Voces originales de tu edición", L"  -  Original voices for your edition");
+        t += state.spanish && state.edition.spanish_text ? tr(L" y textos en español.\r\n", L" and Spanish text.\r\n") : tr(L", textos originales.\r\n", L", original text.\r\n");
+        t += tr(L"  -  Mandos DualSense, DualShock 4 y Xbox con sus iconos; iconos de teclado y raton.\r\n", L"  -  DualSense, DualShock 4, and Xbox support with matching prompts. Keyboard and mouse icons.\r\n");
+        t += state.iso.empty() ? tr(L"  -  Sombras y máscaras estilo PS2 generadas por el mod (sin ISO).\r\n", L"  -  PS2-style shadows and masks generated by the mod (no ISO).\r\n")
+                               : tr(L"  -  Sombras y máscaras originales de PS2 extraidas de tu ISO.\r\n", L"  -  Original PS2 shadows and masks extracted from your ISO.\r\n");
+        t += tr(L"  -  USM.exe podra usar hasta 4 GB de memoria.\r\n\r\n", L"  -  USM.exe can use up to 4 GB of address space.\r\n\r\n");
     }
-    swprintf_s(line, L"Ajustes (perfil %s):\r\n", state.preset >= 0 ? kPresets[state.preset].name : L"personalizado");
+    swprintf_s(line, tr(L"Ajustes (perfil %s):\r\n", L"Settings (%s profile):\r\n"), state.preset >= 0 ? kPresets[state.preset].name.get() : tr(L"personalizado", L"custom"));
     t += line;
-    swprintf_s(line, L"    Distancia de dibujado %.1fx  |  zonas cargadas %s\r\n", s.draw_distance,
-               s.streaming ? L"32" : L"8 (original)");
+    swprintf_s(line, tr(L"    Distancia de dibujado %.1fx  |  zonas cargadas %s\r\n", L"    Draw distance %.1fx  |  loaded zones %s\r\n"), s.draw_distance,
+               s.streaming ? L"32" : tr(L"8 (original)", L"8 (original)"));
     t += line;
-    swprintf_s(line, L"    %d peatones, %d coches  |  aparecen entre %d y %d m\r\n", s.pedestrians, s.traffic,
+    swprintf_s(line, tr(L"    %d peatones, %d coches  |  aparecen entre %d y %d m\r\n", L"    %d pedestrians, %d cars  |  spawn between %d and %d m\r\n"), s.pedestrians, s.traffic,
                s.spawn_min, s.spawn_max);
     t += line;
-    swprintf_s(line, L"    Filtrado %s  |  plano cercano %.1f\r\n", s.anisotropy ? (std::to_wstring(s.anisotropy) + L"x").c_str()
-               : L"original", s.near_plane);
+    swprintf_s(line, tr(L"    Filtrado %s  |  plano cercano %.1f\r\n", L"    Filtering %s  |  near clipping plane %.1f\r\n"), s.anisotropy ? (std::to_wstring(s.anisotropy) + L"x").c_str()
+               : tr(L"original", L"original"), s.near_plane);
     t += line;
-    static const wchar_t* const screens[] = {L"Ventana", L"Ventana sin bordes", L"Pantalla completa"};
-    swprintf_s(line, L"    Pantalla: %s  |  resolución %s", screens[std::clamp(s.screen_mode, 0, 2)],
-               s.resolution == L"auto" || s.resolution.empty() ? L"automática" : s.resolution.c_str());
+    const wchar_t* const screens[] = {tr(L"Ventana", L"Windowed"), tr(L"Ventana sin bordes", L"Borderless window"), tr(L"Pantalla completa", L"Fullscreen")};
+    swprintf_s(line, tr(L"    Pantalla: %s  |  resolución %s", L"    Display: %s  |  resolution %s"), screens[std::clamp(s.screen_mode, 0, 2)],
+               s.resolution == L"auto" || s.resolution.empty() ? tr(L"automática", L"automatic") : s.resolution.c_str());
     t += line;
     return t;
 }
@@ -362,22 +362,22 @@ Page previous_page(Page p) {
 
 const wchar_t* page_title() {
     switch (state.page) {
-    case kWelcome: return L"Mod de Ultimate Spider-Man para PC";
-    case kGame: return L"Dónde está el juego";
-    case kSettings: return L"Ajustes para tu PC";
-    case kConfirm: return state.mode == kUninstall ? L"Confirmar desinstalación" : L"Confirmar";
-    case kProgress: return state.mode == kUninstall ? L"Desinstalando" : L"Instalando";
-    default: return state.succeeded ? L"Listo" : L"No se pudo completar";
+    case kWelcome: return tr(L"Mod de Ultimate Spider-Man para PC", L"Ultimate Spider-Man PC Mod");
+    case kGame: return tr(L"Dónde está el juego", L"Game location");
+    case kSettings: return tr(L"Ajustes para tu PC", L"Settings for your PC");
+    case kConfirm: return state.mode == kUninstall ? tr(L"Confirmar desinstalación", L"Confirm uninstall") : tr(L"Confirmar", L"Confirm");
+    case kProgress: return state.mode == kUninstall ? tr(L"Desinstalando", L"Uninstalling") : tr(L"Instalando", L"Installing");
+    default: return state.succeeded ? tr(L"Listo", L"Done") : tr(L"No se pudo completar", L"Could not complete");
     }
 }
 const wchar_t* page_subtitle() {
     switch (state.page) {
-    case kWelcome: return L"Mejoras para la version de PC con el estilo de PS2. Elige que quieres hacer.";
-    case kGame: return L"Indica la carpeta del juego y, si quieres, tu ISO de PS2.";
-    case kSettings: return L"Elige un perfil o ajusta cada opción. Puedes cambiarlo después sin reinstalar.";
-    case kConfirm: return L"Revisa lo que se va a hacer antes de continuar.";
-    case kProgress: return L"No cierres esta ventana.";
-    default: return state.succeeded ? L"Todo hecho." : L"No se ha modificado nada que no se pueda recuperar.";
+    case kWelcome: return tr(L"Mejoras para la version de PC con el estilo de PS2. Elige que quieres hacer.", L"Give the PC game a PS2-style upgrade. Choose what you want to do.");
+    case kGame: return tr(L"Indica la carpeta del juego y, si quieres, tu ISO de PS2.", L"Choose the game folder and, optionally, your PS2 ISO.");
+    case kSettings: return tr(L"Elige un perfil o ajusta cada opción. Puedes cambiarlo después sin reinstalar.", L"Choose a profile or adjust individual settings. You can change them later without reinstalling.");
+    case kConfirm: return tr(L"Revisa lo que se va a hacer antes de continuar.", L"Review the changes before continuing.");
+    case kProgress: return tr(L"No cierres esta ventana.", L"Keep this window open.");
+    default: return state.succeeded ? tr(L"Todo hecho.", L"All done.") : tr(L"No se ha modificado nada que no se pueda recuperar.", L"See the error details below.");
     }
 }
 
@@ -396,9 +396,9 @@ void show_page(Page page) {
 
     ShowWindow(back_button, page > kWelcome && page < kProgress ? SW_SHOW : SW_HIDE);
     ShowWindow(cancel_button, page < kProgress ? SW_SHOW : SW_HIDE);
-    const wchar_t* next = L"Siguiente  >";
-    if (page == kConfirm) next = state.mode == kUninstall ? L"Desinstalar" : state.mode == kSettingsOnly ? L"Guardar ajustes" : L"Instalar";
-    if (page == kDone) next = L"Cerrar";
+    const wchar_t* next = tr(L"Siguiente  >", L"Next  >");
+    if (page == kConfirm) next = state.mode == kUninstall ? tr(L"Desinstalar", L"Uninstall") : state.mode == kSettingsOnly ? tr(L"Guardar ajustes", L"Save settings") : tr(L"Instalar", L"Install");
+    if (page == kDone) next = tr(L"Cerrar", L"Close");
     SetWindowTextW(next_button, next);
     ShowWindow(next_button, page == kProgress ? SW_HIDE : SW_SHOW);
     EnableWindow(next_button, page != kGame || state.game_ok);
@@ -430,14 +430,14 @@ void start_work() {
         std::wstring* error = nullptr;
         try {
             if (mode == kUninstall) {
-                step(30, L"Restaurando los archivos originales");
+                step(30, tr(L"Restaurando los archivos originales", L"Restoring the original files"));
                 uninstall(game);
-                step(100, L"Desinstalación completada");
+                step(100, tr(L"Desinstalación completada", L"Uninstall complete"));
             } else if (mode == kSettingsOnly) {
-                step(40, L"Guardando los ajustes");
+                step(40, tr(L"Guardando los ajustes", L"Saving settings"));
                 apply_settings(game + L"\\usm_mod.ini", settings);
-                say(L"Ajustes guardados en usm_mod.ini.\n");
-                step(100, L"Ajustes guardados");
+                say(tr(L"Ajustes guardados en usm_mod.ini.\n", L"Settings saved to usm_mod.ini.\n"));
+                step(100, tr(L"Ajustes guardados", L"Settings saved"));
             } else {
                 install(game, iso.empty() ? std::nullopt : std::optional<std::wstring>(iso), spanish, &settings);
             }
@@ -502,14 +502,14 @@ void paint(HWND hwnd) {
         SelectObject(dc, active ? font_bold : font_body);
         SetTextColor(dc, active ? kSidebarActive : kSidebarText);
         RECT label = {S(64), y, S(215), y + S(24)};
-        const wchar_t* name = i == kProgress && state.mode == kUninstall ? L"Desinstalación"
-                            : i == kProgress && state.mode == kSettingsOnly ? L"Guardado" : kSteps[i];
+        const wchar_t* name = i == kProgress && state.mode == kUninstall ? tr(L"Desinstalación", L"Uninstall")
+                            : i == kProgress && state.mode == kSettingsOnly ? tr(L"Guardado", L"Save") : kSteps[i].get();
         DrawTextW(dc, name, -1, &label, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
     }
     SelectObject(dc, font_small);
     SetTextColor(dc, RGB(110, 116, 132));
     RECT credit = {S(24), client.bottom - S(54), S(215), client.bottom - S(12)};
-    DrawTextW(dc, L"No incluye archivos del juego.\nIconos: Kenney (CC0).", -1, &credit, DT_LEFT | DT_WORDBREAK);
+    DrawTextW(dc, tr(L"No incluye archivos del juego.\nIconos: Kenney (CC0).", L"Game files are not included.\nIcons by Kenney (CC0)."), -1, &credit, DT_LEFT | DT_WORDBREAK);
 
     // Page header.
     SelectObject(dc, font_title);
@@ -534,56 +534,56 @@ void paint(HWND hwnd) {
 void build() {
     const int x = 250, w = 590;
     // Navigation.
-    cancel_button = add(kAll, L"BUTTON", L"Cancelar", WS_TABSTOP | BS_PUSHBUTTON, 250, 512, 110, 34, ID_CANCEL);
-    back_button = add(kAll, L"BUTTON", L"<  Atrás", WS_TABSTOP | BS_PUSHBUTTON, 600, 512, 110, 34, ID_BACK);
-    next_button = add(kAll, L"BUTTON", L"Siguiente  >", WS_TABSTOP | BS_DEFPUSHBUTTON, 720, 512, 120, 34, ID_NEXT, font_bold);
+    cancel_button = add(kAll, L"BUTTON", tr(L"Cancelar", L"Cancel"), WS_TABSTOP | BS_PUSHBUTTON, 250, 512, 110, 34, ID_CANCEL);
+    back_button = add(kAll, L"BUTTON", tr(L"<  Atrás", L"<  Back"), WS_TABSTOP | BS_PUSHBUTTON, 600, 512, 110, 34, ID_BACK);
+    next_button = add(kAll, L"BUTTON", tr(L"Siguiente  >", L"Next  >"), WS_TABSTOP | BS_DEFPUSHBUTTON, 720, 512, 120, 34, ID_NEXT, font_bold);
 
     // Welcome.
     welcome_text = add(kWelcome, L"STATIC",
-        L"Este instalador mejora tu Ultimate Spider-Man de PC:\r\n\r\n"
+        tr(L"Este instalador mejora tu Ultimate Spider-Man de PC:\r\n\r\n"
         L"  -  Voces en inglés con textos en español.\r\n"
         L"  -  Mandos DualSense, DualShock 4 y Xbox, con los iconos de cada mando en los avisos.\r\n"
         L"  -  Iconos de teclado y raton en lugar de texto.\r\n"
         L"  -  Ciudad más lejana y detallada, con más peatones y tráfico (ajustable).\r\n"
         L"  -  Sombras y máscaras estilo PS2, juego en ventana y correcciones de estabilidad.\r\n\r\n"
-        L"Se guardan copias de los archivos originales y puedes desinstalarlo en cualquier momento.",
+        L"Se guardan copias de los archivos originales y puedes desinstalarlo en cualquier momento.", L"This installer upgrades the PC version of Ultimate Spider-Man:\r\n\r\n  -  English voices with optional Spanish text.\r\n  -  DualSense, DualShock 4, and Xbox support with matching prompts.\r\n  -  Keyboard and mouse icons in place of text prompts.\r\n  -  Longer draw distances and adjustable pedestrian and traffic density.\r\n  -  PS2-style shadows and masks, windowed mode, and stability fixes.\r\n\r\nThe installer backs up the original files so you can uninstall at any time."),
         SS_LEFT, x, 110, w, 190);
-    add(kWelcome, L"STATIC", L"¿Qué quieres hacer?", SS_LEFT, x, 312, w, 22, 0, font_bold);
-    mode_install = add(kWelcome, L"BUTTON", L"Instalar o actualizar el mod", WS_TABSTOP | BS_AUTORADIOBUTTON | WS_GROUP,
+    add(kWelcome, L"STATIC", tr(L"¿Qué quieres hacer?", L"What would you like to do?"), SS_LEFT, x, 312, w, 22, 0, font_bold);
+    mode_install = add(kWelcome, L"BUTTON", tr(L"Instalar o actualizar el mod", L"Install or update the mod"), WS_TABSTOP | BS_AUTORADIOBUTTON | WS_GROUP,
                        x + 10, 340, w - 10, 26, ID_MODE_INSTALL);
-    mode_settings = add(kWelcome, L"BUTTON", L"Cambiar solo los ajustes (el mod ya está instalado)",
+    mode_settings = add(kWelcome, L"BUTTON", tr(L"Cambiar solo los ajustes (el mod ya está instalado)", L"Change settings only (the mod is already installed)"),
                         WS_TABSTOP | BS_AUTORADIOBUTTON, x + 10, 370, w - 10, 26, ID_MODE_SETTINGS);
-    mode_uninstall = add(kWelcome, L"BUTTON", L"Desinstalar el mod y dejar el juego como estaba",
+    mode_uninstall = add(kWelcome, L"BUTTON", tr(L"Desinstalar el mod y dejar el juego como estaba", L"Uninstall the mod and restore the original game"),
                          WS_TABSTOP | BS_AUTORADIOBUTTON, x + 10, 400, w - 10, 26, ID_MODE_UNINSTALL);
     SendMessageW(mode_install, BM_SETCHECK, BST_CHECKED, 0);
 
     // Game.
-    add(kGame, L"STATIC", L"Carpeta de Ultimate Spider-Man (donde está USM.exe)", SS_LEFT, x, 112, w, 22, 0, font_bold);
+    add(kGame, L"STATIC", tr(L"Carpeta de Ultimate Spider-Man (donde está USM.exe)", L"Ultimate Spider-Man folder (where USM.exe is located)"), SS_LEFT, x, 112, w, 22, 0, font_bold);
     game_edit = add(kGame, L"EDIT", state.game.c_str(), WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL, x, 138, w - 120, 28, ID_GAME_EDIT);
-    add(kGame, L"BUTTON", L"Examinar...", WS_TABSTOP | BS_PUSHBUTTON, x + w - 110, 137, 110, 30, ID_GAME_BROWSE);
+    add(kGame, L"BUTTON", tr(L"Examinar...", L"Browse..."), WS_TABSTOP | BS_PUSHBUTTON, x + w - 110, 137, 110, 30, ID_GAME_BROWSE);
     game_status = add(kGame, L"STATIC", L"", SS_LEFT, x, 172, w, 22);
     edition_label = add(kGame, L"STATIC", L"", SS_LEFT, x, 194, w, 38, 0, font_small);
-    iso_label = add(kGame, L"STATIC", L"ISO de Ultimate Spider-Man para PS2 (opcional)", SS_LEFT, x, 240, w, 22, 0, font_bold);
+    iso_label = add(kGame, L"STATIC", tr(L"ISO de Ultimate Spider-Man para PS2 (opcional)", L"Ultimate Spider-Man PS2 ISO (optional)"), SS_LEFT, x, 240, w, 22, 0, font_bold);
     iso_edit = add(kGame, L"EDIT", L"", WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL, x, 266, w - 120, 28, ID_ISO_EDIT);
-    iso_browse = add(kGame, L"BUTTON", L"Examinar...", WS_TABSTOP | BS_PUSHBUTTON, x + w - 110, 265, 110, 30, ID_ISO_BROWSE);
+    iso_browse = add(kGame, L"BUTTON", tr(L"Examinar...", L"Browse..."), WS_TABSTOP | BS_PUSHBUTTON, x + w - 110, 265, 110, 30, ID_ISO_BROWSE);
     iso_help = add(kGame, L"STATIC",
-        L"Solo si quieres las texturas originales de PS2 para sombras y máscaras. Sin ISO, el mod usa unas "
-        L"propias muy parecidas. La ISO se lee una vez y no se modifica.", SS_LEFT, x, 300, w, 44, 0, font_small);
-    spanish_box = add(kGame, L"BUTTON", L"Textos en español (las voces quedan en inglés)",
+        tr(L"Solo si quieres las texturas originales de PS2 para sombras y máscaras. Sin ISO, el mod usa unas "
+        L"propias muy parecidas. La ISO se lee una vez y no se modifica.", L"Use your ISO for the original PS2 shadow and mask textures. Without it, the mod generates substitutes. The installer only reads the ISO."), SS_LEFT, x, 300, w, 44, 0, font_small);
+    spanish_box = add(kGame, L"BUTTON", tr(L"Textos en español (las voces quedan en inglés)", L"Spanish text (English voices)"),
                       WS_TABSTOP | BS_AUTOCHECKBOX, x, 362, w, 26, ID_SPANISH);
     SendMessageW(spanish_box, BM_SETCHECK, BST_CHECKED, 0);
 
     // Settings: presets.
-    add(kSettings, L"STATIC", L"Perfil", SS_LEFT, x, 106, 60, 22, 0, font_bold);
+    add(kSettings, L"STATIC", tr(L"Perfil", L"Profile"), SS_LEFT, x, 106, 60, 22, 0, font_bold);
     for (int i = 0; i < kPresetCount; ++i)
-        preset_buttons[i] = add(kSettings, L"BUTTON", kPresets[i].name, WS_TABSTOP | BS_AUTORADIOBUTTON | BS_PUSHLIKE |
+        preset_buttons[i] = add(kSettings, L"BUTTON", kPresets[i].name.get(), WS_TABSTOP | BS_AUTORADIOBUTTON | BS_PUSHLIKE |
                                 (i == 0 ? WS_GROUP : 0), x + 60 + i * 176, 102, 170, 30, ID_PRESET0 + i);
     recommended_label = add(kSettings, L"STATIC", L"", SS_LEFT, x, 136, w, 20, 0, font_small);
     // Settings: sliders in two columns.
     for (int i = 0; i < static_cast<int>(std::size(sliders)); ++i) {
         const int column = i % 2, row = i / 2;
         const int cx = x + column * 300, cy = 162 + row * 52;
-        add(kSettings, L"STATIC", sliders[i].name, SS_LEFT, cx, cy, 190, 20);
+        add(kSettings, L"STATIC", sliders[i].name.get(), SS_LEFT, cx, cy, 190, 20);
         sliders[i].value = add(kSettings, L"STATIC", L"", SS_RIGHT, cx + 190, cy, 90, 20, 0, font_bold);
         sliders[i].bar = add(kSettings, TRACKBAR_CLASSW, L"", WS_TABSTOP | TBS_HORZ | TBS_NOTICKS, cx - 4, cy + 22, 290, 28,
                              ID_SLIDER0 + i);
@@ -591,23 +591,23 @@ void build() {
         SendMessageW(sliders[i].bar, TBM_SETPAGESIZE, 0, sliders[i].step);
         SendMessageW(sliders[i].bar, TBM_SETLINESIZE, 0, sliders[i].step);
     }
-    streaming_box = add(kSettings, L"BUTTON", L"Más zonas de la ciudad cargadas (32)",
+    streaming_box = add(kSettings, L"BUTTON", tr(L"Más zonas de la ciudad cargadas (32)", L"Load more city zones (32)"),
                         WS_TABSTOP | BS_AUTOCHECKBOX, x + 300, 162 + 3 * 52 + 20, 290, 26, ID_STREAMING);
     // Screen mode and resolution.
-    add(kSettings, L"STATIC", L"Pantalla", SS_LEFT, x, 376, 80, 22);
+    add(kSettings, L"STATIC", tr(L"Pantalla", L"Display"), SS_LEFT, x, 376, 80, 22);
     screen_combo = add(kSettings, WC_COMBOBOXW, L"", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, x + 80, 372, 200, 200,
                        ID_SCREEN);
-    for (const wchar_t* mode : {L"Ventana", L"Ventana sin bordes", L"Pantalla completa"})
+    for (const wchar_t* mode : {tr(L"Ventana", L"Windowed"), tr(L"Ventana sin bordes", L"Borderless window"), tr(L"Pantalla completa", L"Fullscreen")})
         SendMessageW(screen_combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(mode));
-    add(kSettings, L"STATIC", L"Resolución", SS_LEFT, x + 300, 376, 90, 22);
+    add(kSettings, L"STATIC", tr(L"Resolución", L"Resolution"), SS_LEFT, x + 300, 376, 90, 22);
     resolution_combo = add(kSettings, WC_COMBOBOXW, L"", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, x + 390, 372, 200, 300,
                            ID_RESOLUTION);
-    SendMessageW(resolution_combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Automática"));
+    SendMessageW(resolution_combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(tr(L"Automática", L"Automatic")));
     for (const std::wstring& mode : display_modes())
         SendMessageW(resolution_combo, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(mode.c_str()));
     help_box = add(kSettings, L"STATIC",
-        L"Mueve un control para ver qué hace. Los perfiles son un punto de partida: el recomendado para tu "
-        L"PC está marcado.", SS_LEFT, x + 10, 414, w - 20, 74, 0, font_small);
+        tr(L"Mueve un control para ver qué hace. Los perfiles son un punto de partida: el recomendado para tu "
+        L"PC está marcado.", L"Move a slider to see what it does. The profiles are starting points. The recommended profile for your PC is marked."), SS_LEFT, x + 10, 414, w - 20, 74, 0, font_small);
 
     // Confirm.
     confirm_text = add(kConfirm, L"STATIC", L"", SS_LEFT, x, 112, w, 360);
@@ -621,8 +621,8 @@ void build() {
 
     // Done.
     done_text = add(kDone, L"STATIC", L"", SS_LEFT, x, 112, w, 230);
-    play_button = add(kDone, L"BUTTON", L"Jugar ahora", WS_TABSTOP | BS_PUSHBUTTON, x, 360, 170, 38, ID_PLAY, font_bold);
-    folder_button = add(kDone, L"BUTTON", L"Abrir carpeta del juego", WS_TABSTOP | BS_PUSHBUTTON, x + 186, 360, 210, 38,
+    play_button = add(kDone, L"BUTTON", tr(L"Jugar ahora", L"Play now"), WS_TABSTOP | BS_PUSHBUTTON, x, 360, 170, 38, ID_PLAY, font_bold);
+    folder_button = add(kDone, L"BUTTON", tr(L"Abrir carpeta del juego", L"Open game folder"), WS_TABSTOP | BS_PUSHBUTTON, x + 186, 360, 210, 38,
                         ID_FOLDER);
 }
 
@@ -637,8 +637,8 @@ void choose_preset(int index) {
     state.settings.screen_mode = screen_mode;
     state.settings.resolution = resolution;
     sync_settings_controls();
-    std::wstring help = std::wstring(L"Perfil ") + kPresets[index].name + L": " + kPresets[index].who + L".";
-    if (index == state.recommended) help += L" Es el recomendado para tu PC.";
+    std::wstring help = std::wstring(tr(L"Perfil ", L"Profile: ")) + kPresets[index].name.get() + L": " + kPresets[index].who.get() + L".";
+    if (index == state.recommended) help += tr(L" Es el recomendado para tu PC.", L" Recommended for your PC.");
     set_help(help.c_str());
 }
 
@@ -649,21 +649,21 @@ void finish(bool ok, std::wstring* error) {
     step = console_step;
     std::wstring text;
     if (ok && state.mode == kUninstall) {
-        text = L"El mod se ha desinstalado y el juego vuelve a estar como antes.\r\n\r\nTus partidas guardadas siguen intactas.";
+        text = tr(L"El mod se ha desinstalado y el juego vuelve a estar como antes.\r\n\r\nTus partidas guardadas siguen intactas.", L"The mod was uninstalled and the original game files were restored.\r\n\r\nYour saved games are intact.");
     } else if (ok && state.mode == kSettingsOnly) {
-        text = L"Los ajustes se han guardado. Se aplican la próxima vez que abras el juego.\r\n\r\n"
-               L"Puedes volver a cambiarlos cuando quieras abriendo este instalador.";
+        text = tr(L"Los ajustes se han guardado. Se aplican la próxima vez que abras el juego.\r\n\r\n"
+               L"Puedes volver a cambiarlos cuando quieras abriendo este instalador.", L"Settings saved. They take effect the next time you open the game.\r\n\r\nOpen this installer again whenever you want to change them.");
     } else if (ok) {
-        text = L"El mod está instalado. Abre el juego como siempre: los cambios se aplican solos.\r\n\r\n"
+        text = tr(L"El mod está instalado. Abre el juego como siempre: los cambios se aplican solos.\r\n\r\n"
                L"Consejos:\r\n"
                L"  -  Para cambiar distancia, peatones o tráfico, abre de nuevo este instalador y elige "
                L"\"Cambiar solo los ajustes\".\r\n"
                L"  -  F6 activa o desactiva el filtro de fachadas de la ciudad.\r\n"
-               L"  -  Para quitar el mod, abre el instalador y elige \"Desinstalar\".";
+               L"  -  Para quitar el mod, abre el instalador y elige \"Desinstalar\".", L"The mod is installed. Open the game as usual to apply the changes.\r\n\r\nTips:\r\n  -  To adjust draw distance, pedestrians, or traffic, open this installer and choose \"Change settings only\".\r\n  -  Press F6 to toggle city facade filtering.\r\n  -  To remove the mod, open this installer and choose \"Uninstall\".");
     } else {
-        text = L"Ha ocurrido un problema:\r\n\r\n    " + (error ? *error : std::wstring(L"error desconocido")) +
-               L"\r\n\r\nSi el juego está en Archivos de programa, ejecuta el instalador como administrador. "
-               L"Los archivos originales siguen guardados, puedes volver a intentarlo.";
+        text = tr(L"Ha ocurrido un problema:\r\n\r\n    ", L"Something went wrong:\r\n\r\n    ") + (error ? *error : std::wstring(tr(L"error desconocido", L"unknown error"))) +
+               tr(L"\r\n\r\nSi el juego está en Archivos de programa, ejecuta el instalador como administrador. "
+               L"Los archivos originales siguen guardados, puedes volver a intentarlo.", L"\r\n\r\nIf the game is in Program Files, run the installer as administrator. You can retry after correcting the issue.");
     }
     delete error;
     SetWindowTextW(done_text, text.c_str());
@@ -692,7 +692,7 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
             store_slider(i, static_cast<int>(SendMessageW(bar, TBM_GETPOS, 0, 0)));
             state.preset = -1;
             sync_settings_controls();
-            set_help(sliders[i].help);
+            set_help(sliders[i].help.get());
         }
         return 0;
     }
@@ -715,13 +715,13 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         if (id >= ID_PRESET0 && id < ID_PRESET0 + kPresetCount) choose_preset(id - ID_PRESET0);
         if (id == ID_SCREEN && HIWORD(wparam) == CBN_SELCHANGE) {
             state.settings.screen_mode = static_cast<int>(SendMessageW(screen_combo, CB_GETCURSEL, 0, 0));
-            static const wchar_t* const help[] = {
-                L"Ventana: el juego se abre en una ventana con bordes, centrada y ajustada a tu pantalla. "
-                L"Cómodo para cambiar a otras aplicaciones.",
-                L"Ventana sin bordes: ocupa toda la pantalla como si fuera completa, pero cambias de "
-                L"aplicación al instante y sin parpadeos. Recomendado.",
-                L"Pantalla completa: el modo exclusivo original del juego. Usa una resolución de la lista; "
-                L"cambiar de aplicación puede tardar."};
+            const wchar_t* const help[] = {
+                tr(L"Ventana: el juego se abre en una ventana con bordes, centrada y ajustada a tu pantalla. "
+                L"Cómodo para cambiar a otras aplicaciones.", L"Windowed mode opens the game in a centered window with a border. It makes switching between applications easy."),
+                tr(L"Ventana sin bordes: ocupa toda la pantalla como si fuera completa, pero cambias de "
+                L"aplicación al instante y sin parpadeos. Recomendado.", L"Borderless mode fills the screen and lets you switch applications without flickering. Recommended."),
+                tr(L"Pantalla completa: el modo exclusivo original del juego. Usa una resolución de la lista; "
+                L"cambiar de aplicación puede tardar.", L"Fullscreen uses the game's original exclusive mode. Pick a resolution from the list. Switching applications may take longer.")};
             set_help(help[std::clamp(state.settings.screen_mode, 0, 2)]);
         }
         if (id == ID_RESOLUTION && HIWORD(wparam) == CBN_SELCHANGE) {
@@ -729,15 +729,15 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
             wchar_t text[24] = {};
             if (index > 0) SendMessageW(resolution_combo, CB_GETLBTEXT, static_cast<WPARAM>(index), reinterpret_cast<LPARAM>(text));
             state.settings.resolution = index > 0 ? text : L"auto";
-            set_help(L"Resolución: tamaño de la imagen que dibuja el juego. Automática usa 1280x720 en ventana y la "
-                     L"de tu monitor sin bordes. Más resolución da una imagen más nítida y pide más a la gráfica.");
+            set_help(tr(L"Resolución: tamaño de la imagen que dibuja el juego. Automática usa 1280x720 en ventana y la "
+                     L"de tu monitor sin bordes. Más resolución da una imagen más nítida y pide más a la gráfica.", L"Resolution sets the size of the rendered image. Automatic uses 1280x720 in windowed mode and your monitor's resolution in borderless mode. Higher resolutions use more GPU power."));
         }
         if (id == ID_STREAMING) {
             state.settings.streaming = SendMessageW(streaming_box, BM_GETCHECK, 0, 0) == BST_CHECKED;
             state.preset = -1;
             sync_settings_controls();
-            set_help(L"Zonas cargadas: cuantas partes de la ciudad se mantienen en memoria. 32 permite ver edificios "
-                     L"lejanos y que el tráfico no desaparezca; 8 es lo del juego original y usa menos memoria.");
+            set_help(tr(L"Zonas cargadas: cuantas partes de la ciudad se mantienen en memoria. 32 permite ver edificios "
+                     L"lejanos y que el tráfico no desaparezca; 8 es lo del juego original y usa menos memoria.", L"Loaded zones determine how much of the city stays in memory. At 32, distant buildings stay visible and traffic persists. The original game uses 8 to save memory."));
         }
         if (id == ID_PLAY) {
             ShellExecuteW(hwnd, L"open", (state.game + L"\\USM.exe").c_str(), nullptr, state.game.c_str(), SW_SHOWNORMAL);
@@ -751,8 +751,8 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
                 check_game();
                 if (!state.game_ok) return 0;
                 if (state.mode != kInstall && !state.installed) {
-                    MessageBoxW(hwnd, L"El mod no está instalado en esa carpeta. Elige otra carpeta o vuelve atras y "
-                                L"selecciona \"Instalar o actualizar el mod\".", L"Mod no instalado", MB_ICONINFORMATION);
+                    MessageBoxW(hwnd, tr(L"El mod no está instalado en esa carpeta. Elige otra carpeta o vuelve atras y "
+                                L"selecciona \"Instalar o actualizar el mod\".", L"The mod is not installed in this folder. Pick another folder or go back and choose \"Install or update the mod\"."), tr(L"Mod no instalado", L"Mod not installed"), MB_ICONINFORMATION);
                     return 0;
                 }
                 if ((state.mode == kSettingsOnly || state.installed) && state.preset == state.recommended &&
@@ -768,8 +768,8 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
                 state.iso = trim_quotes(iso);
                 state.spanish = SendMessageW(spanish_box, BM_GETCHECK, 0, 0) == BST_CHECKED;
                 if (!state.iso.empty() && !exists(state.iso)) {
-                    MessageBoxW(hwnd, L"No se encuentra el archivo ISO indicado. Corrige la ruta o déjala vacia.",
-                                L"ISO de PS2", MB_ICONWARNING);
+                    MessageBoxW(hwnd, tr(L"No se encuentra el archivo ISO indicado. Corrige la ruta o déjala vacia.", L"The ISO file was not found. Correct the path or leave it blank."),
+                                tr(L"ISO de PS2", L"PS2 ISO"), MB_ICONWARNING);
                     return 0;
                 }
             }
@@ -828,7 +828,7 @@ LRESULT CALLBACK splash_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lpar
         SelectObject(dc, font_subtitle);
         SetTextColor(dc, kSidebarText);
         RECT subtitle = {S(58), S(74), r.right - S(30), S(100)};
-        DrawTextW(dc, L"Mod para PC  -  instalador", -1, &subtitle, DT_LEFT | DT_SINGLELINE);
+        DrawTextW(dc, tr(L"Mod para PC  -  instalador", L"PC mod installer"), -1, &subtitle, DT_LEFT | DT_SINGLELINE);
         // Indeterminate bar.
         RECT track = {S(36), S(150), r.right - S(36), S(156)};
         HBRUSH track_brush = CreateSolidBrush(RGB(45, 50, 64));
@@ -868,14 +868,39 @@ void splash_status(const wchar_t* text, DWORD hold) {
     pump_for(hold);
 }
 
+bool choose_language() {
+    constexpr int spanish = 100;
+    constexpr int english = 101;
+    const TASKDIALOG_BUTTON choices[] = {{spanish, L"Español"}, {english, L"English"}};
+    TASKDIALOGCONFIG dialog = {};
+    dialog.cbSize = sizeof(dialog);
+    dialog.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
+    dialog.pszWindowTitle = L"Ultimate Spider-Man Enhanced";
+    dialog.pszMainInstruction = L"Idioma del instalador / Installer language";
+    dialog.pButtons = choices;
+    dialog.cButtons = ARRAYSIZE(choices);
+    dialog.nDefaultButton = spanish;
+
+    int selection = 0;
+    if (FAILED(TaskDialogIndirect(&dialog, &selection, nullptr, nullptr))) {
+        MessageBoxW(nullptr, L"No se pudo abrir el selector de idioma.\nCould not open the language selector.",
+                    dialog.pszWindowTitle, MB_OK | MB_ICONERROR);
+        return false;
+    }
+    if (selection != spanish && selection != english) return false;
+    language = selection == english ? InstallerLanguage::English : InstallerLanguage::Spanish;
+    return true;
+}
+
 int run(HINSTANCE instance, int show) {
     SetProcessDPIAware();
     HDC screen = GetDC(nullptr);
     dpi = GetDeviceCaps(screen, LOGPIXELSY);
     ReleaseDC(nullptr, screen);
-    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     INITCOMMONCONTROLSEX icc = {sizeof(icc), ICC_BAR_CLASSES | ICC_PROGRESS_CLASS | ICC_STANDARD_CLASSES};
     InitCommonControlsEx(&icc);
+    if (!choose_language()) return 0;
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     state.instance = instance;
     font_body = make_font(10, FW_NORMAL);
     font_bold = make_font(10, FW_SEMIBOLD);
@@ -901,17 +926,17 @@ int run(HINSTANCE instance, int show) {
                                   sw, sh, nullptr, nullptr, instance, nullptr);
     ShowWindow(splash.hwnd, SW_SHOW);
     SetTimer(splash.hwnd, 1, 16, nullptr);
-    splash_status(L"Preparando el instalador...", 400);
-    splash_status(L"Buscando Ultimate Spider-Man...", 350);
+    splash_status(tr(L"Preparando el instalador...", L"Preparing the installer..."), 400);
+    splash_status(tr(L"Buscando Ultimate Spider-Man...", L"Looking for Ultimate Spider-Man..."), 350);
     if (auto detected = registry_install_path(); detected && exists(*detected + L"\\USM.exe")) state.game = *detected;
     else if (exists(L"C:\\Program Files (x86)\\Activision\\Ultimate Spider-Man\\USM.exe"))
         state.game = L"C:\\Program Files (x86)\\Activision\\Ultimate Spider-Man";
-    splash_status(L"Analizando tu PC...", 350);
+    splash_status(tr(L"Analizando tu PC...", L"Checking your PC..."), 350);
     state.hardware = detect_hardware();
     state.recommended = recommended_preset(state.hardware);
     state.preset = state.recommended;
     state.settings = kPresets[state.recommended].values;
-    splash_status(L"Listo", 300);
+    splash_status(tr(L"Listo", L"Ready"), 300);
 
     WNDCLASSW main_class = {};
     main_class.lpfnWndProc = window_proc;
@@ -924,12 +949,12 @@ int run(HINSTANCE instance, int show) {
     const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN;
     AdjustWindowRect(&frame, style, FALSE);
     const int ww = frame.right - frame.left, wh = frame.bottom - frame.top;
-    state.window = CreateWindowExW(0, L"USMModInstaller", L"Ultimate Spider-Man - Mod para PC", style,
+    state.window = CreateWindowExW(0, L"USMModInstaller", tr(L"Ultimate Spider-Man - Mod para PC", L"Ultimate Spider-Man - PC Mod"), style,
                                    (GetSystemMetrics(SM_CXSCREEN) - ww) / 2, (GetSystemMetrics(SM_CYSCREEN) - wh) / 2,
                                    ww, wh, nullptr, nullptr, instance, nullptr);
     build();
     wchar_t rec[200];
-    swprintf_s(rec, L"Recomendado para tu PC: %s  (%.0f GB de RAM, %u núcleos%s%s)", kPresets[state.recommended].name,
+    swprintf_s(rec, tr(L"Recomendado para tu PC: %s  (%.0f GB de RAM, %u núcleos%s%s)", L"Recommended for your PC: %s  (%.0f GB RAM, %u cores%s%s)"), kPresets[state.recommended].name.get(),
                state.hardware.ram_gb, state.hardware.cores, state.hardware.gpu.empty() ? L"" : L", ",
                state.hardware.gpu.c_str());
     SetWindowTextW(recommended_label, rec);

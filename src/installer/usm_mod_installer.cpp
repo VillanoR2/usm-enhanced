@@ -29,6 +29,21 @@ using Bytes = std::vector<uint8_t>;
 
 namespace {
 
+// The GUI selects a language before creating controls or starting workers.
+enum class InstallerLanguage { Spanish, English };
+InstallerLanguage language = InstallerLanguage::Spanish;
+
+template<class Char>
+const Char* tr(const Char* spanish, const Char* english) {
+    return language == InstallerLanguage::English ? english : spanish;
+}
+
+struct LocalizedText {
+    const wchar_t* spanish;
+    const wchar_t* english;
+    const wchar_t* get() const { return tr(spanish, english); }
+};
+
 const wchar_t* const BACKUP_EXE = L"USM.exe.mod-backup";
 const wchar_t* const ORIGINAL_BINK = L"binkw32_original.dll";
 const wchar_t* const MARKER = L"usm-mod-instalado.txt";
@@ -91,7 +106,7 @@ std::string sha256(const uint8_t* data, size_t size) {
         BCryptCreateHash(alg, &hash, nullptr, 0, nullptr, 0, 0) != 0 ||
         BCryptHashData(hash, const_cast<uint8_t*>(data), static_cast<ULONG>(size), 0) != 0 ||
         BCryptFinishHash(hash, digest, sizeof(digest), 0) != 0)
-        throw Error("No se pudo calcular SHA-256");
+        throw Error(tr("No se pudo calcular SHA-256", "Could not calculate SHA-256"));
     BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(alg, 0);
     static const char* digits = "0123456789abcdef";
@@ -105,7 +120,7 @@ bool exists(const std::wstring& path) { return GetFileAttributesW(path.c_str()) 
 
 Bytes read_file(const std::wstring& path) {
     std::ifstream f(path, std::ios::binary);
-    if (!f) throw Error("No se pudo leer un archivo necesario");
+    if (!f) throw Error(tr("No se pudo leer un archivo necesario", "Could not read a required file"));
     return Bytes(std::istreambuf_iterator<char>(f), {});
 }
 
@@ -113,20 +128,20 @@ void write_file(const std::wstring& path, const Bytes& data) {
     const std::wstring temp = path + L".tmp";
     {
         std::ofstream f(temp, std::ios::binary | std::ios::trunc);
-        if (!f) throw Error("No se pudo escribir en la carpeta del juego (ejecuta como administrador)");
+        if (!f) throw Error(tr("No se pudo escribir en la carpeta del juego (ejecuta como administrador)", "Could not write to the game folder (run as administrator)"));
         f.write(reinterpret_cast<const char*>(data.data()), data.size());
-        if (!f) throw Error("Fallo al escribir un archivo");
+        if (!f) throw Error(tr("Fallo al escribir un archivo", "Could not write the file"));
     }
     if (!MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING))
-        throw Error("No se pudo reemplazar un archivo del juego");
+        throw Error(tr("No se pudo reemplazar un archivo del juego", "Could not replace a game file"));
 }
 
 uint32_t u32(const Bytes& b, size_t o) {
-    if (o + 4 > b.size()) throw Error("Datos de la ISO truncados");
+    if (o + 4 > b.size()) throw Error(tr("Datos de la ISO truncados", "The ISO data is truncated"));
     return b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (uint32_t(b[o + 3]) << 24);
 }
 uint16_t u16(const Bytes& b, size_t o) {
-    if (o + 2 > b.size()) throw Error("Datos de la ISO truncados");
+    if (o + 2 > b.size()) throw Error(tr("Datos de la ISO truncados", "The ISO data is truncated"));
     return static_cast<uint16_t>(b[o] | (b[o + 1] << 8));
 }
 
@@ -144,7 +159,7 @@ size_t exe_offset(uint32_t va) {
     const Section sections[] = {{0x1000, 0x1000, 0x46E000}, {0x46F000, 0x46F000, 0xAC000}, {0x51B000, 0x51B000, 0x3C000}};
     for (const auto& s : sections)
         if (va >= 0x400000 + s.rva && va < 0x400000 + s.rva + s.size) return va - 0x400000 - s.rva + s.raw;
-    throw Error("Direccion fuera del ejecutable");
+    throw Error(tr("Direccion fuera del ejecutable", "Address outside the executable"));
 }
 
 enum class SiteState { original, patched, other };
@@ -163,7 +178,7 @@ class Iso {
 public:
     explicit Iso(const std::wstring& path) {
         file_ = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
-        if (file_ == INVALID_HANDLE_VALUE) throw Error("No se pudo abrir la ISO");
+        if (file_ == INVALID_HANDLE_VALUE) throw Error(tr("No se pudo abrir la ISO", "Could not open the ISO"));
     }
     ~Iso() { CloseHandle(file_); }
     Bytes read(uint64_t offset, size_t size) const {
@@ -172,13 +187,13 @@ public:
         DWORD got = 0;
         if (!SetFilePointerEx(file_, at, nullptr, FILE_BEGIN) ||
             !ReadFile(file_, out.data(), static_cast<DWORD>(size), &got, nullptr) || got != size)
-            throw Error("Lectura de la ISO incompleta");
+            throw Error(tr("Lectura de la ISO incompleta", "The ISO could not be read completely"));
         return out;
     }
     // ISO9660: devuelve (sector, tamano) de un archivo en la ruta indicada.
     std::pair<uint32_t, uint32_t> find(const std::vector<std::string>& parts) const {
         const Bytes pvd = read(16 * 2048ull, 2048);
-        if (pvd[0] != 1 || std::memcmp(&pvd[1], "CD001", 5) != 0) throw Error("La ISO no tiene sistema ISO9660");
+        if (pvd[0] != 1 || std::memcmp(&pvd[1], "CD001", 5) != 0) throw Error(tr("La ISO no tiene sistema ISO9660", "The ISO does not contain an ISO9660 file system"));
         uint32_t extent = u32(pvd, 156 + 2), size = u32(pvd, 156 + 10);
         for (size_t i = 0; i < parts.size(); ++i) {
             const Bytes dir = read(uint64_t(extent) * 2048, size);
@@ -194,7 +209,7 @@ public:
                 }
                 o += len;
             }
-            if (!found) throw Error("La ISO no contiene PACKS/AMALGA.PAK (no es Ultimate Spider-Man de PS2)");
+            if (!found) throw Error(tr("La ISO no contiene PACKS/AMALGA.PAK (no es Ultimate Spider-Man de PS2)", "The ISO does not contain PACKS/AMALGA.PAK. Use an Ultimate Spider-Man PS2 ISO."));
         }
         return {extent, size};
     }
@@ -206,10 +221,10 @@ private:
 Bytes lzo1x(const uint8_t* ip, size_t in_size, size_t out_size) {
     Bytes out; out.reserve(out_size);
     const uint8_t* const end = ip + in_size;
-    auto need = [&](size_t n) { if (static_cast<size_t>(end - ip) < n) throw Error("Bloque LZO corrupto"); };
+    auto need = [&](size_t n) { if (static_cast<size_t>(end - ip) < n) throw Error(tr("Bloque LZO corrupto", "Corrupt LZO block")); };
     auto literal = [&](size_t n) { need(n); out.insert(out.end(), ip, ip + n); ip += n; };
     auto copy = [&](size_t distance, size_t n) {
-        if (distance == 0 || distance > out.size()) throw Error("Bloque LZO corrupto");
+        if (distance == 0 || distance > out.size()) throw Error(tr("Bloque LZO corrupto", "Corrupt LZO block"));
         size_t from = out.size() - distance;
         for (size_t i = 0; i < n; ++i) out.push_back(out[from + i]);
     };
@@ -262,24 +277,24 @@ Bytes lzo1x(const uint8_t* ip, size_t in_size, size_t out_size) {
         t = ip[-2] & 3;
         state = t == 0 ? LOOP : NEXT;
     }
-    if (out.size() != out_size) throw Error("Bloque LZO de tamano inesperado");
+    if (out.size() != out_size) throw Error(tr("Bloque LZO de tamano inesperado", "Unexpected LZO block size"));
     return out;
 }
 
 Bytes nflc(const Bytes& raw) {
-    if (raw.size() < 64 || std::memcmp(raw.data(), "nFlC", 4) != 0) throw Error("Paquete PS2 no reconocido");
+    if (raw.size() < 64 || std::memcmp(raw.data(), "nFlC", 4) != 0) throw Error(tr("Paquete PS2 no reconocido", "Unrecognized PS2 package"));
     const uint32_t count = u32(raw, 8) & 0xFFFF;
     Bytes out;
     for (uint32_t i = 0; i < count; ++i) {
         const size_t at = size_t(i) * 32768;
-        if (std::memcmp(&raw[at], "nFlC", 4) != 0 || u32(raw, at + 44) != out.size()) throw Error("Paquete PS2 corrupto");
+        if (std::memcmp(&raw[at], "nFlC", 4) != 0 || u32(raw, at + 44) != out.size()) throw Error(tr("Paquete PS2 corrupto", "Corrupt PS2 package"));
         const uint16_t zsize = u16(raw, at + 18);
         const uint32_t size = u32(raw, at + 24);
-        if (at + 64 + zsize > raw.size()) throw Error("Paquete PS2 truncado");
+        if (at + 64 + zsize > raw.size()) throw Error(tr("Paquete PS2 truncado", "Truncated PS2 package"));
         Bytes part = lzo1x(&raw[at + 64], zsize, size);
         out.insert(out.end(), part.begin(), part.end());
     }
-    if (out.size() != u32(raw, 40)) throw Error("Paquete PS2 de tamano inesperado");
+    if (out.size() != u32(raw, 40)) throw Error(tr("Paquete PS2 de tamano inesperado", "Unexpected PS2 package size"));
     return out;
 }
 
@@ -294,7 +309,7 @@ struct Amalga {
         const Bytes head = iso.read(start, 56);
         const uint32_t table_start = u32(head, 28), table_end = u32(head, 36);
         base = u32(head, 24);
-        if (table_end <= table_start || (table_end - table_start) % 80 || table_end > size) throw Error("AMALGA.PAK no reconocido");
+        if (table_end <= table_start || (table_end - table_start) % 80 || table_end > size) throw Error(tr("AMALGA.PAK no reconocido", "Unrecognized AMALGA.PAK"));
         const Bytes table = iso.read(start + table_start, table_end - table_start);
         for (size_t o = 0; o < table.size(); o += 80) {
             std::string name(reinterpret_cast<const char*>(&table[o + 48]), strnlen(reinterpret_cast<const char*>(&table[o + 48]), 32));
@@ -304,7 +319,7 @@ struct Amalga {
     Bytes pack(const std::string& name) const {
         for (const auto& [n, loc] : entries)
             if (n == name) return nflc(iso.read(start + loc.first, loc.second));
-        throw Error("AMALGA.PAK no contiene el paquete " + name);
+        throw Error(tr("AMALGA.PAK no contiene el paquete ", "AMALGA.PAK does not contain the package ") + name);
     }
 };
 
@@ -317,7 +332,7 @@ Bytes resource(const Bytes& data, uint32_t hash, uint32_t type) {
     size_t pos = s + 15 * 8 + 5 * 4 + 70 * 4 * 2;
     auto take = [&](size_t n, size_t size) {
         while (pos % 8 || u32(data, pos) == 0xE3E3E3E3u) {
-            if (u32(data, pos) != 0xE3E3E3E3u) throw Error("Directorio PS2PACK no reconocido");
+            if (u32(data, pos) != 0xE3E3E3E3u) throw Error(tr("Directorio PS2PACK no reconocido", "Unrecognized PS2PACK directory"));
             pos += 4;
         }
         size_t at = pos; pos += n * size; return at;
@@ -328,11 +343,11 @@ Bytes resource(const Bytes& data, uint32_t hash, uint32_t type) {
         const size_t r = at + size_t(i) * 16;
         if (u32(data, r) == hash && u32(data, r + 4) == type) {
             const size_t off = size_t(data_base) + u32(data, r + 8), size = u32(data, r + 12);
-            if (off + size > data.size()) throw Error("Recurso PS2 fuera de rango");
+            if (off + size > data.size()) throw Error(tr("Recurso PS2 fuera de rango", "PS2 resource out of bounds"));
             return Bytes(data.begin() + off, data.begin() + off + size);
         }
     }
-    throw Error("Recurso PS2 no encontrado");
+    throw Error(tr("Recurso PS2 no encontrado", "PS2 resource not found"));
 }
 
 // TIM2: CLUT de 32 bits (alfa PS2 0x80 = opaco) con orden CSM1 para 256 colores.
@@ -350,7 +365,7 @@ std::vector<uint32_t> clut32(const Bytes& b, size_t at, unsigned count, bool csm
 
 struct Tim2 { unsigned width, height, mips, itype, ctype, colors; size_t header, image, clut, image_size; };
 Tim2 tim2(const Bytes& b) {
-    if (b.size() < 64 || std::memcmp(b.data(), "TIM2", 4) != 0) throw Error("Textura PS2 no reconocida");
+    if (b.size() < 64 || std::memcmp(b.data(), "TIM2", 4) != 0) throw Error(tr("Textura PS2 no reconocida", "Unrecognized PS2 texture"));
     Tim2 t{};
     t.header = b[5] ? 128 : 16;
     t.image_size = u32(b, t.header + 8);
@@ -371,13 +386,13 @@ void append(Bytes& out, uint32_t bgra) {
 Bytes shadow_mask(const Bytes& tm2, unsigned levels) {
     const Tim2 t = tim2(tm2);
     if (t.mips != levels || t.itype != 5 || t.ctype != 3 || t.width != 64 || t.height != 64 || t.colors != 256)
-        throw Error("Formato inesperado de la textura de sombra");
+        throw Error(tr("Formato inesperado de la textura de sombra", "Unexpected shadow texture format"));
     const auto palette = clut32(tm2, t.clut, t.colors, false);
     Bytes out;
     size_t offset = t.image;
     for (unsigned level = 0; level < levels; ++level) {
         const unsigned side = 64 >> level;
-        if (u32(tm2, t.header + 0x40 + 4 * level) != side * side) throw Error("Mipmap PS2 inesperado");
+        if (u32(tm2, t.header + 0x40 + 4 * level) != side * side) throw Error(tr("Mipmap PS2 inesperado", "Unexpected PS2 mipmap"));
         for (unsigned i = 0; i < side * side; ++i) append(out, palette[tm2.at(offset + i)]);
         offset += side * side;
     }
@@ -409,7 +424,7 @@ const Asset ASSETS[] = {
 };
 
 int extract_assets(const std::wstring& iso_path, const std::wstring& game) {
-    say(L"Leyendo la ISO de PS2...\n");
+    say(tr(L"Leyendo la ISO de PS2...\n", L"Reading the PS2 ISO...\n"));
     Iso iso(iso_path);
     Amalga amalga(iso);
     Bytes game_pack, costume_pack;
@@ -419,14 +434,14 @@ int extract_assets(const std::wstring& iso_path, const std::wstring& game) {
         if (pack.empty()) pack = amalga.pack(a.pack);
         const Bytes source = resource(pack, a.hash, 6);
         if (sha256(source) != a.source_sha) {
-            say(L"  " + std::wstring(a.file) + L": la textura de esta ISO es distinta; se omite.\n");
+            say(L"  " + std::wstring(a.file) + tr(L": la textura de esta ISO es distinta; se omite.\n", L": the texture in this ISO differs and will be skipped.\n"));
             continue;
         }
         Bytes result;
         result = shadow_mask(source, a.hash == 230824106u ? 5 : 4);
-        if (sha256(result) != a.result_sha) throw Error("La textura extraida no coincide con la esperada");
+        if (sha256(result) != a.result_sha) throw Error(tr("La textura extraida no coincide con la esperada", "The extracted texture differs from the expected texture"));
         write_file(game + L"\\" + a.file, result);
-        say(L"  " + std::wstring(a.file) + L" listo.\n");
+        say(L"  " + std::wstring(a.file) + tr(L" listo.\n", L" ready.\n"));
         ++written;
     }
     return written;
@@ -451,7 +466,7 @@ std::wstring trim_quotes(std::wstring s) {
 
 void copy_mod_file(const std::wstring& name, const std::wstring& game) {
     const std::wstring source = exe_dir() + L"\\archivos\\" + name;
-    if (!exists(source)) throw Error("Falta un archivo del mod junto al instalador (carpeta archivos)");
+    if (!exists(source)) throw Error(tr("Falta un archivo del mod junto al instalador (carpeta archivos)", "A mod file is missing from the archivos folder beside the installer"));
     write_file(game + L"\\" + name, read_file(source));
 }
 
@@ -465,7 +480,7 @@ std::wstring ini_number(double value) {
 void apply_settings(const std::wstring& ini, const Settings& s) {
     auto put = [&](const wchar_t* key, const std::wstring& value) {
         if (!WritePrivateProfileStringW(L"Graficos", key, value.c_str(), ini.c_str()))
-            throw Error("No se pudieron guardar los ajustes en usm_mod.ini");
+            throw Error(tr("No se pudieron guardar los ajustes en usm_mod.ini", "Could not save settings to usm_mod.ini"));
     };
     put(L"DistanciaDibujado", ini_number(s.draw_distance));
     put(L"PlanoCercano", ini_number(s.near_plane));
@@ -528,60 +543,67 @@ Edition scan_edition(const std::wstring& game) {
         if (exists(streams + L"STREAMS_VOICE_" + code + L".WBK") && exists(streams + L"STREAMS_SCENE_" + code + L".WBK"))
             e.voices.push_back(code);
     struct Text { const wchar_t* pack; const wchar_t* table; const wchar_t* name; };
-    const Text texts[] = {{L"ENGLISH", L"e", L"inglés"}, {L"SPANISH", L"s", L"español"}, {L"FRENCH", L"f", L"francés"},
-                          {L"GERMAN", L"g", L"alemán"}, {L"ITALIAN", L"i", L"italiano"}};
-    for (const Text& t : texts)
+    const Text texts[] = {
+        {L"ENGLISH", L"e", tr(L"inglés", L"English")},
+        {L"SPANISH", L"s", tr(L"español", L"Spanish")},
+        {L"FRENCH", L"f", tr(L"francés", L"French")},
+        {L"GERMAN", L"g", tr(L"alemán", L"German")},
+        {L"ITALIAN", L"i", tr(L"italiano", L"Italian")},
+    };
+    for (const Text& t : texts) {
         if (exists(game + L"\\Data\\packs\\pc\\GLOBALTEXT_" + t.pack + L".PCPACK") &&
-            exists(game + L"\\Data\\usm_lt" + t.table + L".usm"))
+            exists(game + L"\\Data\\usm_lt" + t.table + L".usm")) {
             e.texts.push_back(t.name);
+            if (std::wcscmp(t.pack, L"SPANISH") == 0) e.spanish_text = true;
+        }
+    }
     e.english_voices = std::find(e.voices.begin(), e.voices.end(), L"EN") != e.voices.end();
-    e.spanish_text = std::find(e.texts.begin(), e.texts.end(), L"español") != e.texts.end();
     auto join = [](const std::vector<std::wstring>& list) {
         std::wstring out;
         for (const auto& item : list) out += (out.empty() ? L"" : L", ") + item;
-        return out.empty() ? std::wstring(L"ninguno reconocido") : out;
+        return out.empty() ? std::wstring(tr(L"ninguno reconocido", L"none recognized")) : out;
     };
     if (e.voices.size() <= 1 && e.texts.size() <= 1)
-        e.label = L"Edición de un idioma (voces: " + join(e.voices) + L"; textos: " + join(e.texts) + L")";
+        e.label = tr(L"Edición de un idioma (voces: ", L"Single-language edition (voices: ") + join(e.voices) + tr(L"; textos: ", L"; text: ") + join(e.texts) + L")";
     else
-        e.label = L"Edición multilingüe (voces: " + join(e.voices) + L"; textos: " + join(e.texts) + L")";
+        e.label = tr(L"Edición multilingüe (voces: ", L"Multilingual edition (voices: ") + join(e.voices) + tr(L"; textos: ", L"; text: ") + join(e.texts) + L")";
     return e;
 }
 
 void install(const std::wstring& game, const std::optional<std::wstring>& iso, bool spanish_text,
              const Settings* settings = nullptr) {
-    step(5, L"Comprobando la instalación del juego");
+    step(5, tr(L"Comprobando la instalación del juego", L"Checking the game installation"));
     const std::wstring exe_path = game + L"\\USM.exe", bink_path = game + L"\\binkw32.dll";
-    if (!exists(exe_path) || !exists(bink_path)) throw Error("En esa carpeta no esta Ultimate Spider-Man (falta USM.exe o binkw32.dll)");
+    if (!exists(exe_path) || !exists(bink_path)) throw Error(tr("En esa carpeta no esta Ultimate Spider-Man (falta USM.exe o binkw32.dll)", "Ultimate Spider-Man was not found in this folder. USM.exe or binkw32.dll is missing."));
     Bytes exe = read_file(exe_path);
     const bool installed = exists(game + L"\\" + BACKUP_EXE);
     Bytes original = installed ? read_file(game + L"\\" + BACKUP_EXE) : exe;
     for (const Patch& p : PATCHES)
         if (site_state(original, p) != SiteState::original)
-            throw Error("Esta version de USM.exe no es compatible con el mod (se esperaba la version 1.0 de PC)");
+            throw Error(tr("Esta version de USM.exe no es compatible con el mod (se esperaba la version 1.0 de PC)", "This version of USM.exe is incompatible. Ultimate Spider-Man PC version 1.0 is required."));
     if (sha256(original) != ORIGINAL_EXE_SHA)
-        say(L"Aviso: USM.exe no es identico al probado, pero el codigo a parchear coincide.\n");
+        say(tr(L"Aviso: USM.exe no es identico al probado, pero el codigo a parchear coincide.\n", L"Notice: USM.exe differs from the tested copy, but the patch signatures match.\n"));
 
-    step(20, installed ? L"Actualizando el mod" : L"Guardando copias de seguridad de los originales");
+    step(20, installed ? tr(L"Actualizando el mod", L"Updating the mod") : tr(L"Guardando copias de seguridad de los originales", L"Backing up the original files"));
     if (!installed) {
         const Bytes bink = read_file(bink_path);
         if (sha256(bink) != ORIGINAL_BINK_SHA)
-            throw Error("binkw32.dll no es el original del juego; desinstala otros mods primero");
+            throw Error(tr("binkw32.dll no es el original del juego; desinstala otros mods primero", "binkw32.dll is not the original game file. Uninstall other mods first."));
         write_file(game + L"\\" + BACKUP_EXE, original);
         write_file(game + L"\\" + ORIGINAL_BINK, bink);
     }
-    step(35, L"Parcheando USM.exe (voces, textos y memoria)");
+    step(35, tr(L"Parcheando USM.exe (voces, textos y memoria)", L"Patching USM.exe (voices, text, and memory)"));
     const Edition edition = scan_edition(game);
     say(edition.label + L".\n");
     for (const Patch& p : PATCHES) {
         if (p.optional_text) {
             if (!spanish_text) continue;
             if (!edition.spanish_text) {
-                say(L"Esta edición no trae los textos en español: se mantienen los textos originales.\n");
+                say(tr(L"Esta edición no trae los textos en español: se mantienen los textos originales.\n", L"This edition does not include Spanish text. The original text will be kept.\n"));
                 continue;
             }
         } else if (!edition.english_voices) {
-            say(L"Esta edición no trae las voces en inglés: se mantienen las voces originales.\n");
+            say(tr(L"Esta edición no trae las voces en inglés: se mantienen las voces originales.\n", L"This edition does not include English voices. The original voices will be kept.\n"));
             continue;
         }
         const Bytes after = hex(p.after);
@@ -592,16 +614,16 @@ void install(const std::wstring& game, const std::optional<std::wstring>& iso, b
         // headroom for the 32 resident city regions.
         const size_t pe = original.size() > 0x40 ? *reinterpret_cast<const uint32_t*>(&original[0x3C]) : 0;
         if (pe + 24 > original.size() || original[pe] != 'P' || original[pe + 1] != 'E')
-            throw Error("Cabecera de USM.exe inesperada");
+            throw Error(tr("Cabecera de USM.exe inesperada", "Unexpected USM.exe header"));
         original[pe + 22] |= 0x20;
     }
     write_file(exe_path, original);
-    say(L"USM.exe parcheado (copia original en USM.exe.mod-backup).\n");
-    step(50, L"Copiando los archivos del mod");
+    say(tr(L"USM.exe parcheado (copia original en USM.exe.mod-backup).\n", L"USM.exe patched. The original is saved as USM.exe.mod-backup.\n"));
+    step(50, tr(L"Copiando los archivos del mod", L"Copying the mod files"));
     copy_mod_file(L"binkw32.dll", game);
     copy_mod_file(L"usm_native_input.dll", game);
-    say(L"Archivos del mod copiados: binkw32.dll y usm_native_input.dll.\n");
-    step(65, L"Guardando los ajustes");
+    say(tr(L"Archivos del mod copiados: binkw32.dll y usm_native_input.dll.\n", L"Mod files copied: binkw32.dll and usm_native_input.dll.\n"));
+    step(65, tr(L"Guardando los ajustes", L"Saving settings"));
     const std::wstring ini = game + L"\\usm_mod.ini";
     const std::string v2_default =
         "; Ultimate Spider-Man - ajustes del mod\r\n"
@@ -672,37 +694,37 @@ void install(const std::wstring& game, const std::optional<std::wstring>& iso, b
     }
 
     if (settings) apply_settings(ini, *settings);
-    say(L"Ajustes guardados en usm_mod.ini.\n");
+    say(tr(L"Ajustes guardados en usm_mod.ini.\n", L"Settings saved to usm_mod.ini.\n"));
     int assets = 0;
     if (iso) {
-        step(75, L"Extrayendo sombras y máscaras de tu ISO de PS2");
+        step(75, tr(L"Extrayendo sombras y máscaras de tu ISO de PS2", L"Extracting shadows and masks from your PS2 ISO"));
         assets = extract_assets(*iso, game);
     }
-    step(95, L"Terminando");
+    step(95, tr(L"Terminando", L"Finishing"));
     std::ofstream marker(game + L"\\" + MARKER, std::ios::trunc);
     marker << "USM PC mod v1 instalado. Para quitarlo ejecuta el instalador y elige desinstalar.\n";
 
-    say(L"\nInstalado en " + game + L"\n" +
-        std::wstring(edition.english_voices ? L"  - Voces en inglés" : L"  - Voces originales de tu edición") +
-        std::wstring(spanish_text && edition.spanish_text ? L", textos en español\n" : L", textos originales\n") +
-        L"  - Mandos DualSense, DualShock 4 y Xbox, filtro de ciudad (F6)\n"
+    say(tr(L"\nInstalado en ", L"\nInstalled in ") + game + L"\n" +
+        std::wstring(edition.english_voices ? tr(L"  - Voces en inglés", L"  - English voices") : tr(L"  - Voces originales de tu edición", L"  - Original voices for your edition")) +
+        std::wstring(spanish_text && edition.spanish_text ? tr(L", textos en español\n", L", Spanish text\n") : tr(L", textos originales\n", L", original text\n")) +
+        tr(L"  - Mandos DualSense, DualShock 4 y Xbox, filtro de ciudad (F6)\n"
         L"  - Distancia de dibujado, zonas cargadas, peatones y tráfico según tus ajustes\n"
-        L"  - Iconos de botones: teclado y raton, DualSense, DualShock y Xbox\n");
-    say(assets == 2 ? L"  - Sombras y máscaras estilo PS2 (desde tu ISO)\n"
-                    : L"  - Sombras y máscaras estilo PS2 generadas por el mod\n");
-    step(100, L"Instalación completada");
+        L"  - Iconos de botones: teclado y raton, DualSense, DualShock y Xbox\n", L"  - DualSense, DualShock 4, and Xbox support, city filter (F6)\n  - Draw distance, loaded zones, pedestrians, and traffic use your settings\n  - Button prompts for keyboard and mouse, DualSense, DualShock, and Xbox\n"));
+    say(assets == 2 ? tr(L"  - Sombras y máscaras estilo PS2 (desde tu ISO)\n", L"  - PS2-style shadows and masks (from your ISO)\n")
+                    : tr(L"  - Sombras y máscaras estilo PS2 generadas por el mod\n", L"  - PS2-style shadows and masks generated by the mod\n"));
+    step(100, tr(L"Instalación completada", L"Installation complete"));
 }
 
 void uninstall(const std::wstring& game) {
     const std::wstring backup = game + L"\\" + BACKUP_EXE, bink = game + L"\\" + ORIGINAL_BINK;
-    if (!exists(backup) || !exists(bink)) throw Error("El mod no esta instalado en esa carpeta");
+    if (!exists(backup) || !exists(bink)) throw Error(tr("El mod no esta instalado en esa carpeta", "The mod is not installed in this folder"));
     write_file(game + L"\\USM.exe", read_file(backup));
     write_file(game + L"\\binkw32.dll", read_file(bink));
     for (const wchar_t* f : {BACKUP_EXE, ORIGINAL_BINK, L"usm_native_input.dll", MARKER, L"usm_mod.ini",
                              L"mask-ab-status.txt", L"city-filter-status.txt",
                              L"sony-ps2-atlas.bgra", L"mask-0dc218aa.bgra", L"mask-6064aa59.bgra"})
         DeleteFileW((game + L"\\" + f).c_str());
-    say(L"Mod desinstalado. El juego vuelve a su estado original.\n");
+    say(tr(L"Mod desinstalado. El juego vuelve a su estado original.\n", L"Mod uninstalled. The original game files were restored.\n"));
 }
 
 }  // namespace

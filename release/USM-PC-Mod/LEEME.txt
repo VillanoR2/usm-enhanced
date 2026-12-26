@@ -38,8 +38,9 @@ Instalar
 2. Ejecuta Instalar-USM-Mod.exe (pedira permiso de administrador porque el
    juego suele estar en Archivos de programa). Si Windows SmartScreen avisa,
    pulsa "Mas informacion" > "Ejecutar de todas formas".
-3. Sigue los pasos de la ventana: encuentra el juego, analiza tu PC y te
-   recomienda un perfil (Basico, Equilibrado o Alto). Puedes ajustar
+3. Elige Espanol o English al abrir el instalador. El idioma de los textos
+   del juego se configura aparte. El instalador encuentra el juego, analiza
+   tu PC y te recomienda un perfil (Basico, Equilibrado o Alto). Puedes ajustar
    distancia, peatones, trafico, pantalla y resolucion; cada opcion explica
    lo que hace.
 4. Abre el juego como siempre (o pulsa "Jugar ahora" al terminar).

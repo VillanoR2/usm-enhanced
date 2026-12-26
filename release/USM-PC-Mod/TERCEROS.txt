@@ -1,5 +1,7 @@
 # Terceros
 
+[Read the third-party credits in English](THIRD_PARTY.en.md)
+
 Este proyecto solo contiene código propio, más el material de terceros que
 se lista aquí, todo con licencias que permiten redistribuirlo.
 

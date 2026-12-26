@@ -53,8 +53,9 @@ puedan usar por sí solos.
    de la sección Releases, si existe).
 2. Ejecuta `Instalar-USM-Mod.exe` y sigue los pasos. Pide permisos de
    administrador porque el juego suele estar en *Archivos de programa*.
-3. Juega como siempre. Para cambiar ajustes o desinstalar, vuelve a abrir el
-   instalador.
+3. Elige **Español** o **English** al abrir el instalador. Sigue los pasos y
+   abre el juego como siempre. Para cambiar ajustes o desinstalar, vuelve a
+   abrir el instalador. El idioma de los textos del juego se configura aparte.
 
 Detalles para usuarios: [docs/LEEME.txt](docs/LEEME.txt).
 
